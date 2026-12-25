@@ -41,6 +41,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .btn.light:hover{border-color:var(--gold)}
 .btn.ghost{background:transparent}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
+.clock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--gold,#C5A059);font-size:14px;letter-spacing:.01em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -61,6 +62,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 </style>
 <header class="top">
   <h1>비즈다 공유오피스</h1>
+  <time class="clock" id="clock" aria-label="현재 한국 시각"></time>
   <span class="stamp" id="stamp">기준 시각 불러오는 중</span>
   <span class="sync" id="sync"><i></i><span id="sync-text">로그인 확인 중</span></span>
   <button class="btn ghost" id="logout" type="button" hidden style="min-height:30px;padding:3px 10px;font-size:12.5px">로그아웃</button>
@@ -327,7 +329,7 @@ const TABS=['orders','todos','work','meeting','team'];
 const S={db:null,board:null,items:[],comments:[],meetings:[],room:'all',gathered:false,ordFilter:'all',cat:'all',st:'all',q:'',sheet:null,loaded:{board:false,items:false,comments:false,meetings:false}};
 const $=id=>document.getElementById(id);
 function el(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
-const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const when=ms=>typeof ms==='number'?fmt.format(new Date(ms)).replace(/\.\s?/g,'-').replace(/-(\d\d:)/,' $1')+' KST':'';
 const phase=c=>c.status==='done'?'done':c.result&&c.result.body?'review':c.status==='routed'?'routed':'open';
 const roomLabel=id=>id==='all'?'전사':(ROOM[id]?ROOM[id].name:'전사');
@@ -665,6 +667,11 @@ async function start(){
     const day=sky==='auto'?(h>=6&&h<18):sky==='day';$('stage').classList.toggle('day',day);$('sky').textContent=sky==='auto'?'배경 자동('+(day?'낮':'밤')+')':sky==='day'?'배경 낮 고정':'배경 밤 고정'};
   $('sky').addEventListener('click',()=>{sky=sky==='auto'?'day':sky==='day'?'night':'auto';try{localStorage.setItem('bizda-office-sky',sky)}catch(e){}paintSky()});
   paintSky();setInterval(paintSky,60000);
+  // 현재 한국 시각(초 단위)
+  const ckf=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const tick=()=>{const p=Object.fromEntries(ckf.formatToParts(new Date()).map(x=>[x.type,x.value]));
+    $('clock').textContent=`${p.year}-${p.month}-${p.day} (${p.weekday}) ${p.hour==='24'?'00':p.hour}:${p.minute}:${p.second} KST`};
+  tick();setInterval(tick,1000);
   $('pick-all').addEventListener('click',()=>{pickRoom('all');$('cmd-text').focus()});
   $('cmd').addEventListener('submit',async e=>{e.preventDefault();const ta=$('cmd-text'),text=ta.value.trim();if(!text){ta.focus();return}
     const b=$('cmd-send');b.disabled=true;const ok=await addComment({to:S.room,kind:$('cmd-kind').value,body:text,target_type:S.room==='all'?'all':'room',target_id:S.room,target_label:''});b.disabled=false;
