@@ -231,6 +231,9 @@ h2.sec{font-size:16px;color:var(--gold-soft);margin-top:6px}
 
 <div class="view" id="v-team">
   <div class="agents" id="agents"></div>
+  <h2 class="sec" id="tok-h" hidden>에이전트 연결 토큰</h2>
+  <div id="tokens" style="display:grid;gap:8px" hidden></div>
+  <div id="tokbox"></div>
   <h2 class="sec">돌아가는 루틴</h2>
   <div class="tblwrap"><table id="rt-active"></table></div>
   <details class="paused"><summary id="rt-paused-sum">멈춘 루틴</summary><div class="tblwrap"><table id="rt-paused"></table></div></details>
@@ -309,6 +312,7 @@ const ROOMS=[
  {id:'aengdu',name:'앵두 음악·채널실',agent:'앵두',rect:[835,585,1100,1012],pos:[983,1004],w:262},
  {id:'mongsil',name:'몽실이 SNS실',agent:'몽실이',rect:[1110,585,1452,1012],pos:[1290,1006],w:266},
  {id:'jjokkomi',name:'쪼꼬미 전략실',agent:'쪼꼬미',rect:[1465,585,1790,1012],pos:[1618,1006],w:248},
+ {id:'podong',name:'포동이 작업대',agent:'포동이',rect:[1795,640,1995,1015],pos:[1876,1004],w:379},
 ];
 const SEATS={lami:[717,534],jjokkomi:[799,548],barum:[881,548],jini:[963,534]};
 const ROOM=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
@@ -495,6 +499,36 @@ function paintBoard(){
   paintTodos();paintTeam();paintStage();
 }
 
+// ── 에이전트 연결 토큰(대표님만) ──
+function paintTokens(){
+  const own=S.role==='owner';$('tok-h').hidden=!own;$('tokens').hidden=!own;if(!own)return;
+  $('tokens').replaceChildren(...(S.access||[]).map(a=>{
+    const btn=el('button',{class:'btn light',type:'button',onclick:()=>issueToken(a,btn)},a.issued_at?'다시 발급':'토큰 발급');
+    return el('article',{class:'card'},
+      el('div',{class:'meta'},el('strong',{text:String(a.name)}),el('span',{text:'방 '+(a.rooms||[]).map(roomLabel).join(', ')}),
+        el('span',{class:'pill '+(a.issued_at?(a.last_used_at?'run':'wait'):'hold'),text:a.issued_at?(a.last_used_at?'사용 중':'발급됨 · 아직 안 씀'):'미발급'})),
+      a.last_used_at?el('div',{class:'meta',text:'마지막 사용 '+when(T(a.last_used_at))}):null,
+      el('div',{class:'acts'},btn))}));
+}
+async function issueToken(a,btn){
+  if(a.issued_at&&!btn.dataset.arm){btn.dataset.arm='1';btn.textContent='한 번 더 누르면 이전 토큰이 끊깁니다';setTimeout(()=>{delete btn.dataset.arm;btn.textContent='다시 발급'},4000);return}
+  btn.disabled=true;
+  try{
+    const hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
+    const tok='ofc_'+hex(crypto.getRandomValues(new Uint8Array(24)));
+    const hash=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tok))));
+    const{error}=await S.sb.from('office_agent_access').update({token_hash:hash,issued_at:new Date().toISOString(),last_used_at:null}).eq('name',a.name);
+    if(error)throw error;
+    const close=()=>$('tokbox').replaceChildren();
+    $('tokbox').replaceChildren(el('div',{class:'card',style:'border:2px solid var(--gold)'},
+      el('h3',{text:a.name+' 토큰 · 지금 한 번만 보입니다'}),
+      el('p',{style:'margin:8px 0;font-family:ui-monospace,Consolas,monospace;font-size:13.5px;overflow-wrap:anywhere;user-select:all;background:#fff;border:1px solid #d9d3c5;border-radius:8px;padding:8px 10px',text:tok}),
+      el('p',{style:'margin:0;font-size:13.5px;color:var(--mute)',text:a.name+' 대화의 금고에 헤더 이름 x-office-token 으로 넣어 주세요. 닫으면 다시 볼 수 없고, 잃어버리면 다시 발급하면 됩니다. 메일이나 채팅에는 붙여 넣지 마세요.'}),
+      el('div',{class:'acts'},el('button',{class:'btn gold',type:'button',onclick:()=>copy(tok,'토큰을 복사했습니다.')},'토큰 복사'),el('button',{class:'btn light',type:'button',onclick:close},'금고에 넣었음 · 닫기'))));
+    $('tokbox').scrollIntoView({block:'center'});S.reload('access');
+  }catch(e){fail(e);btn.disabled=false}
+}
+
 // ── 옆 창(방·업무·확인할 일·회신 기록) ──
 function threadFor(ctx){
   if(ctx.type==='item')return S.comments.filter(c=>c.target_type==='item'&&c.target_id===ctx.id);
@@ -591,7 +625,9 @@ async function boot(sb){
       S.loaded.comments=true;paintCounts();paintOrders();paintStage();paintTodos();paintWork();paintSheet()},
     async meetings(){const r=await q(sb.from('office_meetings').select('*').order('opened_at',{ascending:false}));
       S.meetings=r.map(x=>({id:x.id,ref:x.ref,title:x.title,state:x.state,opened_at:T(x.opened_at),attendees:x.attendees||[],agenda:x.agenda,note:x.note,replies:x.replies||[]}));
-      S.loaded.meetings=true;paintMeetings();paintStage();paintSheet()}};
+      S.loaded.meetings=true;paintMeetings();paintStage();paintSheet()},
+    async access(){if(S.role!=='owner'){S.access=[];return}
+      S.access=await q(sb.from('office_agent_access').select('name,rooms,issued_at,last_used_at').order('created_at'));paintTokens()}};
   let live=false;
   S.reload=async k=>{try{await L[k]();if(Object.values(S.loaded).every(Boolean)){note('');setSync(live?'ok':'',live?'실시간 연결됨':'연결됨 · 1분마다 새로 받음')}}
     catch(e){console.error(k,e);setSync('bad','불러오기 실패');note('저장소에서 내용을 불러오지 못했습니다. 화면에 보이는 것은 마지막으로 받은 내용입니다. 잠시 뒤 자동으로 다시 받습니다.')}};
@@ -608,7 +644,7 @@ async function boot(sb){
       catch(e){console.error(e);btn.disabled=false;toast('넣지 못했습니다. seed.json 파일이 맞는지 확인해 주세요.')}});
     const n=$('seedbox');n.replaceChildren('저장소가 비어 있습니다. PC의 20_공유오피스 › supabase판 폴더에 있는 seed.json을 골라 주세요.',btn,inp);n.classList.add('on');
   }
-  const map={office_items:'items',office_comments:'comments',office_meetings:'meetings',office_agents:'board',office_routines:'board',office_kpi_snapshots:'board'};
+  const map={office_items:'items',office_comments:'comments',office_meetings:'meetings',office_agents:'board',office_routines:'board',office_kpi_snapshots:'board',office_agent_access:'access'};
   let ch=sb.channel('office');
   for(const t of Object.keys(map))ch=ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>S.reload(map[t]));
   ch.subscribe(st=>{live=st==='SUBSCRIBED';if(live)setSync('ok','실시간 연결됨');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')setSync('','실시간 끊김 · 1분마다 새로 받음')});
@@ -620,7 +656,7 @@ async function start(){
   $('gather').addEventListener('click',()=>{S.gathered=!S.gathered;try{localStorage.setItem('bizda-office-gather',S.gathered?'1':'')}catch(e){}paintStage()});
   try{S.gathered=localStorage.getItem('bizda-office-gather')==='1'}catch(e){}
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(document.hidden)return;
-    const r=ROOMS.filter(r=>r.agent)[Math.floor(Math.random()*8)];if(S.gathered&&SEATS[r.id])return;
+    const A=ROOMS.filter(r=>r.agent),r=A[Math.floor(Math.random()*A.length)];if(S.gathered&&SEATS[r.id])return;
     const half=r.w*K/2+14,lo=r.rect[0]+half,hi=r.rect[2]-half,from=(r.cur||r.pos)[0],to=Math.round(lo+Math.random()*(hi-lo));
     $('chr-'+r.id).classList.toggle('flip',to<from);r.cur=[to,r.pos[1]];paintStage()},1600);
   // 낮(06~18시 KST)·밤 배경 자동 전환 + 수동 전환
@@ -658,7 +694,7 @@ async function start(){
     const{data:role,error}=await sb.rpc('office_role');
     if(error){showGate('권한을 확인하지 못했습니다. 새로 열어 주세요.');return}
     if(!role){showGate((session.user&&session.user.email||'이')+' 계정은 공유오피스에 등록되어 있지 않습니다.',true);return}
-    if(booted)return;booted=true;hideGate();S.role=role;S.db=makeDb(sb);boot(sb);
+    if(booted)return;booted=true;hideGate();S.role=role;S.sb=sb;S.db=makeDb(sb);boot(sb);
   };
   sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>enter(session),0)});
 }
