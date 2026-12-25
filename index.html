@@ -66,6 +66,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   <button class="btn ghost" id="logout" type="button" hidden style="min-height:30px;padding:3px 10px;font-size:12.5px">로그아웃</button>
 </header>
 <div class="notice" id="notice" role="status"></div>
+<div class="notice" id="seedbox"></div>
 
 <div class="grid">
 <section class="left" aria-label="가상 사무실">
@@ -603,9 +604,9 @@ async function boot(sb){
     inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0];if(!f)return;btn.disabled=true;
       try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw new Error('형식이 다른 파일');
         for(const[t,rows,key]of[['office_items',d.items,'id'],['office_agents',d.agents||[],'name'],['office_routines',d.routines||[],'name'],['office_kpi_snapshots',d.snapshots||[],'stamp'],['office_meetings',d.meetings||[],'ref']]){if(!rows.length)continue;const{error}=await sb.from(t).upsert(rows,{onConflict:key});if(error)throw error}
-        note('');toast('초기 자료 '+d.items.length+'건을 넣었습니다.');await all()}
+        $('seedbox').classList.remove('on');toast('초기 자료 '+d.items.length+'건을 넣었습니다.');await all()}
       catch(e){console.error(e);btn.disabled=false;toast('넣지 못했습니다. seed.json 파일이 맞는지 확인해 주세요.')}});
-    const n=$('notice');n.replaceChildren('저장소가 비어 있습니다. PC의 20_공유오피스 › supabase판 폴더에 있는 seed.json을 골라 주세요.',btn,inp);n.classList.add('on');
+    const n=$('seedbox');n.replaceChildren('저장소가 비어 있습니다. PC의 20_공유오피스 › supabase판 폴더에 있는 seed.json을 골라 주세요.',btn,inp);n.classList.add('on');
   }
   const map={office_items:'items',office_comments:'comments',office_meetings:'meetings',office_agents:'board',office_routines:'board',office_kpi_snapshots:'board'};
   let ch=sb.channel('office');
