@@ -331,7 +331,7 @@ const $=id=>document.getElementById(id);
 function el(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
 const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const when=ms=>typeof ms==='number'?fmt.format(new Date(ms)).replace(/\.\s?/g,'-').replace(/-(\d\d:)/,' $1')+' KST':'';
-const phase=c=>c.status==='done'?'done':c.result&&c.result.body?'review':c.status==='routed'?'routed':'open';
+const phase=c=>c.status==='done'?'done':(c.result&&c.result.body)||(c.replies&&c.replies.length)?'review':c.status==='routed'?'routed':'open';
 const roomLabel=id=>id==='all'?'전사':(ROOM[id]?ROOM[id].name:'전사');
 let toastT;function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
 const fail=e=>{console.error(e);toast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.')};
@@ -398,18 +398,19 @@ function orderCard(c){
       c.target_label?el('div',{class:'meta',text:(c.target_type==='todo'?'확인할 일: ':'업무: ')+c.target_label}):null,
       el('p',{text:String(c.body||'')}),
       el('div',{class:'acts'},acts)));
-  if(c.result&&c.result.body){
-    const who=String(c.result.who||''),r=BY_AGENT[who];
-    const body=el('p',{class:'body clip',text:String(c.result.body)});
+  const rs=c.result&&c.result.body?[c.result]:(c.replies||[]);
+  rs.forEach((res,k)=>{
+    const who=String(res.who||''),r=BY_AGENT[who],last=k===rs.length-1;
+    const body=el('p',{class:'body clip',text:String(res.body)});
     const more=el('button',{class:'linkish',type:'button',onclick:()=>{const on=body.classList.toggle('clip');more.textContent=on?'전체 보기':'접기'}},'전체 보기');
     box.append(el('div',{class:'res'},r?el('img',{src:`img/${r.id}.webp`,alt:''}):el('span'),
-      el('div',{},el('div',{class:'meta'},el('strong',{text:who||'회신'}),el('span',{text:when(c.result.at)}),ph==='done'?el('span',{class:'pill done',text:'승인 완료'}):el('span',{class:'pill review',text:'승인 요청'})),
-        body,String(c.result.body).length>260?more:(body.classList.remove('clip'),null),
+      el('div',{},el('div',{class:'meta'},el('strong',{text:who||'회신'}),el('span',{text:when(res.at)}),ph==='done'?el('span',{class:'pill done',text:'승인 완료'}):el('span',{class:'pill review',text:rs.length>1?`회신 ${k+1}/${rs.length}`:'승인 요청'})),
+        body,String(res.body).length>260?more:(body.classList.remove('clip'),null),
         el('div',{class:'acts'},
-          ph!=='done'?el('button',{class:'btn gold',type:'button',onclick:()=>ref.update({status:'done',done_at:Date.now()}).then(()=>toast('승인 완료로 남겼습니다.')).catch(fail)},'승인 완료'):null,
-          el('button',{class:'btn light',type:'button',onclick:()=>{pickRoom(c.to&&ROOM[c.to]?c.to:'all');$('cmd-kind').value='order';const t=$('cmd-text');t.value='[수정 요청] '+String(c.body||'').slice(0,40)+' — ';t.focus();t.scrollIntoView({block:'center'})}},'수정 요청'),
-          el('button',{class:'btn light',type:'button',onclick:()=>copy(String(c.result.body),'결과를 복사했습니다.')},'결과 복사')))));
-  }
+          last&&ph!=='done'?el('button',{class:'btn gold',type:'button',onclick:()=>ref.update({status:'done',done_at:Date.now()}).then(()=>toast('승인 완료로 남겼습니다.')).catch(fail)},'승인 완료'):null,
+          last?el('button',{class:'btn light',type:'button',onclick:()=>{pickRoom(c.to&&ROOM[c.to]?c.to:'all');$('cmd-kind').value='order';const t=$('cmd-text');t.value='[수정 요청] '+String(c.body||'').slice(0,40)+' — ';t.focus();t.scrollIntoView({block:'center'})}},'수정 요청'):null,
+          el('button',{class:'btn light',type:'button',onclick:()=>copy(String(res.body),'결과를 복사했습니다.')},'결과 복사')))));
+  });
   return box;
 }
 function paintOrders(){
@@ -623,7 +624,7 @@ async function boot(sb){
       S.items=r.map(x=>({id:x.id,name:x.name,cat:x.cat,catLabel:x.cat_label,status:x.status,kpi:x.kpi,desc:x.descr,owner:x.owner,date:x.date_label,href:x.href,hrefKind:x.href_kind,path:x.path,order:x.sort}));
       S.loaded.items=true;paintWork();paintCounts();paintSheet()},
     async comments(){const r=await q(sb.from('office_comments').select('*').order('created_at',{ascending:false}));
-      S.comments=r.map(x=>({id:x.id,no:x.no,to:x.to_room,kind:x.kind,body:x.body,target_type:x.target_type,target_id:x.target_id,target_label:x.target_label,status:x.status,created_at:T(x.created_at),result:x.result_body?{who:x.result_who,at:T(x.result_at),body:x.result_body}:null}));
+      S.comments=r.map(x=>({id:x.id,no:x.no,to:x.to_room,kind:x.kind,body:x.body,target_type:x.target_type,target_id:x.target_id,target_label:x.target_label,status:x.status,created_at:T(x.created_at),result:x.result_body?{who:x.result_who,at:T(x.result_at),body:x.result_body}:null,replies:(Array.isArray(x.replies)?x.replies:[]).map(e=>({who:e.who,at:T(e.at),body:e.body}))}));
       S.loaded.comments=true;paintCounts();paintOrders();paintStage();paintTodos();paintWork();paintSheet()},
     async meetings(){const r=await q(sb.from('office_meetings').select('*').order('opened_at',{ascending:false}));
       S.meetings=r.map(x=>({id:x.id,ref:x.ref,title:x.title,state:x.state,opened_at:T(x.opened_at),attendees:x.attendees||[],agenda:x.agenda,note:x.note,replies:x.replies||[]}));
