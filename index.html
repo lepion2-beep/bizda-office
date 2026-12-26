@@ -69,6 +69,8 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 <div class="notice" id="notice" role="status"></div>
 <div class="notice" id="seedbox"></div>
 
+<div class="ceo" id="ceo" aria-label="먼저 볼 세 가지"></div>
+
 <div class="grid">
 <section class="left" aria-label="가상 사무실">
 
@@ -108,8 +110,6 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .ceo .s{font-size:12.5px;color:var(--mist);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:520px){.ceo button{padding:11px 10px}}
 </style>
-<div class="ceo-h"><h2>대표실</h2><span>먼저 볼 세 가지</span></div>
-<div class="ceo" id="ceo"></div>
 <div class="stage-scroll"><div class="stage" id="stage" aria-label="2층 사무실. 방을 누르면 그 방 담당의 상황표가 열립니다."></div></div>
 <div class="stage-bar">
   <span><span class="hint">옆으로 밀어 전체 보기 · </span>방을 누르면 상황표가 열립니다</span>
@@ -135,10 +135,10 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   <select id="cmd-kind" aria-label="종류">
     <option value="order">지시</option><option value="comment">코멘트</option><option value="approve">승인</option><option value="hold">보류</option>
   </select>
-  <textarea id="cmd-text" rows="1" placeholder="지시를 입력하세요" aria-label="지시 내용"></textarea>
+  <textarea id="cmd-text" rows="2" placeholder="지시를 입력하세요" aria-label="지시 내용"></textarea>
   <button class="btn gold send" id="cmd-send" type="submit">남기기</button>
 </form>
-<div class="count" id="count" aria-live="polite"></div>
+<div class="count" id="count" hidden></div>
 
 <style>
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -227,10 +227,10 @@ h2.sec{font-size:16px;color:var(--gold-soft);margin-top:6px}
 <div class="view" id="v-orders">
   <div class="toolbar">
     <div class="chips" id="ord-filter"></div>
-    <button class="btn" id="copy-open" type="button">전달 대기 묶음 복사</button>
+    <button class="btn ghost" id="copy-open" type="button" hidden>전달 대기 묶음 복사</button>
   </div>
   <div id="copy-after"></div>
-  <div id="orders" style="display:grid;gap:14px"></div>
+  <div id="orders"></div>
 </div>
 
 <div class="view" id="v-todos"><div id="todos" style="display:grid;gap:8px"></div></div>
@@ -332,6 +332,47 @@ h2.sec{font-size:16px;color:var(--gold-soft);margin-top:6px}
 </aside>
 <div class="toast" id="toast" role="status"></div>
 
+<style id="easy">
+body{font-size:16px}
+.top{padding-bottom:14px;align-items:center}
+.ceo{margin-bottom:22px}
+.ceo button{padding:16px 20px;gap:4px}
+.ceo .k{font-size:15px;color:var(--ivory)}
+.ceo .v{font-size:clamp(26px,3.2vw,40px)}
+.ceo .s{font-size:14px;white-space:normal}
+.stage-scroll{overflow:hidden}
+.stage{min-width:0}
+.stage-bar .hint{display:none!important}
+.room .tag .short{display:none}
+@container (max-width:820px){.room .tag .long{display:none}.room .tag .short{display:inline}.room .tag{font-size:clamp(9px,1.9cqw,14px);padding:.15em .55em}.chr .bub{display:none}}
+.tabs{flex-wrap:wrap;overflow:visible;gap:0 4px}
+.tabs a{padding:9px 9px;font-size:16px}
+.chip{font-size:15px;min-height:38px;padding:5px 14px}
+.toolbar .chips{flex:1}
+.lines{display:grid;border-radius:12px;overflow:hidden;background:var(--navy-2)}
+.line{border-top:1px solid var(--line)}
+.line:first-child{border-top:0}
+.line>button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;border:0;background:transparent;text-align:left;padding:13px 16px}
+.line>button:hover{background:var(--navy-3)}
+.line .who{font-weight:700;color:var(--gold-soft);font-size:15px}
+.line .at{color:var(--mist);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.line .q{grid-column:1/-1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line .a{grid-column:1/-1;font-size:14.5px;color:var(--mist);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line.on>button .q,.line.on>button .a{display:none}
+.line .ord{padding:0 12px 14px}
+.ord .mine,.res{margin-left:0;margin-right:0}
+.meta,.acts .btn,.btn{font-size:14px}
+.res .body,.ord .mine p{font-size:16px;line-height:1.65}
+.sheet .mini button{font-size:15px;padding:11px 12px;line-height:1.45}
+.sheet .sh{font-size:15px;color:var(--ink)}
+@media (max-width:1280px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.left{position:static}}
+@media (max-width:620px){.wrap{padding:14px 12px 40px}.ceo button{padding:12px 10px}.top h1{font-size:21px}.ceo .k{font-size:13px}.ceo .s{font-size:12.5px}.top .stamp{display:none}.stage-bar .btn{flex:1}}
+.count[hidden]{display:none}
+.cmd{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) auto}
+.cmd textarea{grid-column:1/-1;order:-1;min-height:64px;font-size:16px}
+.cmd .send{grid-column:auto;min-width:84px}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script type="module">
 // ── 고정 배치: 쪼꼬미 좌표표(x%) 기준, 발 높이만 바닥에 맞춰 보정. 배경 2048×1152 ──
@@ -361,7 +402,7 @@ const STC={run:'var(--run)',wait:'var(--wait)',hold:'var(--hold)'};
 const TAGC={'승인':'var(--review)','오늘':'var(--hold)','대기':'var(--wait)'};
 const TABS=['orders','todos','work','meeting','team'];
 
-const S={db:null,board:null,items:[],comments:[],meetings:[],room:'all',gathered:false,ordFilter:'all',cat:'all',st:'all',q:'',sheet:null,loaded:{board:false,items:false,comments:false,meetings:false}};
+const S={db:null,board:null,items:[],comments:[],meetings:[],room:'all',gathered:false,ordFilter:'review',openOrd:new Set(),cat:'all',st:'all',q:'',sheet:null,loaded:{board:false,items:false,comments:false,meetings:false}};
 const $=id=>document.getElementById(id);
 function el(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
 const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
@@ -377,7 +418,7 @@ function buildStage(){
   for(const r of ROOMS){
     const [x0,y0,x1,y1]=r.rect;
     const b=el('button',{type:'button',class:'room',id:'room-'+r.id,'aria-label':r.name+' 열기',style:`left:${x0/BW*100}%;top:${y0/BH*100}%;width:${(x1-x0)/BW*100}%;height:${(y1-y0)/BH*100}%`,onclick:()=>{pickRoom(r.id);openSheet({type:'room',id:r.id})}},
-      el('span',{class:'tag'},r.name,el('b',{id:'badge-'+r.id,hidden:true})));
+      el('span',{class:'tag'},el('span',{class:'long',text:r.name}),el('span',{class:'short',text:r.agent||r.name}),el('b',{id:'badge-'+r.id,hidden:true})));
     st.append(b);
   }
   for(const r of ROOMS){ if(!r.agent)continue;
@@ -417,11 +458,11 @@ function ceoData(){
 }
 function paintCeo(){
   const d=ceoData(),bOk=S.loaded.board,ok=bOk&&S.loaded.comments,nA=d.review.length+d.appr.length;
-  const cell=(k,v,s)=>el('button',{type:'button',onclick:()=>openSheet({type:'ceo'})},el('span',{class:'k',text:k}),el('span',{class:'v',text:v}),el('span',{class:'s',text:s}));
+  const cell=(k,v,s,sec)=>el('button',{type:'button',onclick:()=>openSheet({type:'ceo',sec})},el('span',{class:'k',text:k}),el('span',{class:'v',text:v}),el('span',{class:'s',text:s}));
   $('ceo').replaceChildren(
-    cell('승인 대기',ok?nA+'건':'–',ok?`회신 ${d.review.length} · 결정 ${d.appr.length}`:'불러오는 중'),
-    cell('확정 수익',bOk?(d.rev?String(d.rev.v):'미확인'):'–',bOk?(d.stamp?String(d.stamp).replace(/^\d{4}-/,'').replace(/\s*KST$/,'')+' 기준':'기준 시각 미확인'):'불러오는 중'),
-    cell('오늘 결정할 것',bOk?d.today.length+'건':'–',bOk?(d.today[0]?String(d.today[0].t):'없음'):'불러오는 중'));
+    cell('승인 대기',ok?nA+'건':'–',ok?`에이전트 회신 ${d.review.length} · 결정 안건 ${d.appr.length}`:'불러오는 중','review'),
+    cell('확정 수익',bOk?(d.rev?String(d.rev.v):'미확인'):'–',bOk?(d.stamp?String(d.stamp).replace(/^\d{4}-/,'').replace(/\s*KST$/,'')+' 기준':'기준 시각 미확인'):'불러오는 중','rev'),
+    cell('오늘 결정할 것',bOk?d.today.length+'건':'–',bOk?(d.today.length?(d.stamp?String(d.stamp).slice(5,10)+' 취합 기준':'기준 시각 미확인'):'없음'):'불러오는 중','today'));
   const bd=$('badge-ceo');if(bd){bd.hidden=!(ok&&nA);bd.textContent=ok&&nA?nA:''}
 }
 
@@ -431,7 +472,9 @@ function paintCounts(){
   const colors={open:'var(--wait)',routed:'#5B9BE0',review:'#A483E0',done:'#4CC38A'};
   $('count').replaceChildren(...Object.keys(PHASE).map(k=>el('span',{style:'--c:'+colors[k]},PHASE[k]+' ',el('b',{text:n[k]}))));
   $('n-orders').textContent=n.open+n.routed+n.review||'';
-  $('ord-filter').replaceChildren(...[['all','전체',S.comments.length],...Object.keys(PHASE).map(k=>[k,PHASE[k],n[k]])].map(([k,l,c])=>el('button',{type:'button',class:'chip','aria-pressed':String(S.ordFilter===k),onclick:()=>{S.ordFilter=k;paintCounts();paintOrders()}},l,el('b',{text:c}))));
+  const F=[['review','승인할 것',n.review],['wait','기다리는 중',n.open+n.routed],['done','끝난 것',n.done],['all','전체',S.comments.length]];
+  $('ord-filter').replaceChildren(...F.map(([k,l,c])=>el('button',{type:'button',class:'chip','aria-pressed':String(S.ordFilter===k),onclick:()=>{S.ordFilter=k;paintCounts();paintOrders()}},l,el('b',{text:c}))));
+  $('copy-open').hidden=!(n.open&&S.ordFilter==='wait');
 }
 function orderCard(c){
   const ph=phase(c),ref=S.db.doc('comments/'+c.id);
@@ -463,12 +506,27 @@ function orderCard(c){
   });
   return box;
 }
+function dayTime(ms){
+  if(typeof ms!=='number')return '';
+  const d=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date(t)),hm=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
+  const k=d(ms);return (k===d(Date.now())?'오늘':k===d(Date.now()-864e5)?'어제':k.slice(5))+' '+hm;
+}
+function orderLine(c){
+  const on=S.openOrd.has(c.id),rs=[c.result,...(c.replies||[])].filter(x=>x&&x.body),ph=phase(c);
+  const names=[...new Set(rs.map(r=>String(r.who||'회신')))];
+  const sub=rs.length?names.join(' · ')+' 회신'+(rs.length===1?': '+String(rs[0].body).replace(/^\s*\[[^\]]*\]\s*/,'').replace(/\s+/g,' '):' '+rs.length+'건'):PHASE[ph];
+  return el('div',{class:'line'+(on?' on':''),id:'line-'+c.id},
+    el('button',{type:'button','aria-expanded':String(on),onclick:()=>{on?S.openOrd.delete(c.id):S.openOrd.add(c.id);paintOrders()}},
+      el('span',{class:'who',text:roomLabel(c.to)}),el('span',{class:'at',text:dayTime(c.created_at)+(on?'  접기':'')}),
+      el('span',{class:'q',text:String(c.body||'').replace(/\s+/g,' ')}),el('span',{class:'a',text:sub})),
+    on?orderCard(c):null);
+}
 function paintOrders(){
-  const list=S.comments.filter(c=>S.ordFilter==='all'||phase(c)===S.ordFilter);
+  const list=S.comments.filter(c=>{const p=phase(c);return S.ordFilter==='all'||(S.ordFilter==='wait'?p==='open'||p==='routed':p===S.ordFilter)});
   const host=$('orders');
   if(!S.db){host.replaceChildren(el('div',{class:'empty',text:'저장소에 연결되면 남긴 지시가 여기에 쌓입니다.'}));return}
-  if(!list.length){host.replaceChildren(el('div',{class:'empty',text:S.comments.length?'이 단계에 해당하는 지시가 없습니다.':'아직 남긴 지시가 없습니다. 방을 고르고 왼쪽 입력창에 적어 보세요.'}));return}
-  host.replaceChildren(...list.map(orderCard));
+  if(!list.length){host.replaceChildren(el('div',{class:'empty',text:S.comments.length?(S.ordFilter==='review'?'승인할 회신이 없습니다.':'여기에 해당하는 지시가 없습니다.'):'아직 남긴 지시가 없습니다. 방을 고르고 왼쪽 입력창에 적어 보세요.'}));return}
+  host.replaceChildren(el('div',{class:'lines'},list.map(orderLine)));
 }
 async function copy(text,ok){try{await navigator.clipboard.writeText(text);toast(ok)}catch(e){toast('복사하지 못했습니다. 글을 길게 눌러 직접 복사해 주세요.')}}
 function bundleText(list){
@@ -631,12 +689,13 @@ function paintSheet(full){
     const d=ceoData(),todoBtn=t=>el('button',{type:'button',onclick:()=>openSheet({type:'todo',label:String(t.t||''),sub:String(t.s||'')})},String(t.t||''));
     title.replaceChildren(el('small',{text:d.stamp?'기준 '+d.stamp:'대표님 전용'}),'대표실');
     const sec=(h,rows,empty)=>[el('h3',{class:'sh',text:h}),rows.length?el('div',{class:'mini'},rows):el('p',{class:'nil',text:empty})];
+    const only=ctx.sec,facts=S.board&&Array.isArray(S.board.facts)?S.board.facts:[];
     info.replaceChildren(
-      ...sec('승인 대기 '+(d.review.length+d.appr.length)+'건',[
-        ...d.review.map(c=>el('button',{type:'button',onclick:()=>{closeSheet();S.ordFilter='review';paintCounts();paintOrders();location.hash='orders'}},el('b',{text:(c.no||'회신')+' → '+roomLabel(c.to)+' '}),String(c.body||'').slice(0,70))),
-        ...d.appr.map(todoBtn)],'승인을 기다리는 건이 없습니다.'),
-      el('h3',{class:'sh',text:'확정 수익'}),el('p',{class:'big',text:S.loaded.board?(d.rev?String(d.rev.v):'미확인'):'불러오는 중'}),
-      ...sec('오늘 결정할 것 '+d.today.length+'건',d.today.map(todoBtn),'오늘 결정할 것이 없습니다.'));
+      ...(!only||only==='review'?[...sec('에이전트 회신 '+d.review.length+'건 — 읽고 승인',d.review.map(c=>el('button',{type:'button',onclick:()=>{closeSheet();S.ordFilter='review';S.openOrd=new Set([c.id]);location.hash='orders';paintCounts();paintOrders();const n=$('line-'+c.id);if(n)n.scrollIntoView({block:'start'})}},el('b',{text:roomLabel(c.to)+' '}),String(c.body||'').slice(0,70))),'읽을 회신이 없습니다.'),
+        ...sec('결정 안건 '+d.appr.length+'건 — 대표님 결정 필요',d.appr.map(todoBtn),'결정할 안건이 없습니다.')]:[]),
+      ...(!only||only==='rev'?[el('h3',{class:'sh',text:'확정 수익'}),el('p',{class:'big',text:S.loaded.board?(d.rev?String(d.rev.v):'미확인'):'불러오는 중'})]:[]),
+      ...(only==='rev'?[el('h3',{class:'sh',text:'함께 취합된 수치'}),el('dl',{style:'margin:0'},...facts.filter(f=>f&&f.k!=='확정 수익').flatMap(f=>[el('dt',{text:String(f.k||'')}),el('dd',{},el('b',{text:String(f.v||'')}),f.note?' · '+f.note:'')]))]:[]),
+      ...(!only||only==='today'?sec('오늘 결정할 것 '+d.today.length+'건',d.today.map(todoBtn),'오늘 결정할 것이 없습니다.'):[]));
   }else if(isRes){
     const c=S.comments.find(c=>c.id===ctx.id)||{};
     title.replaceChildren(el('small',{text:'회신 기록'}),'→ '+roomLabel(c.to));
