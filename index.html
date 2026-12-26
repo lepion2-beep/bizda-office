@@ -121,17 +121,16 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .ceo .s{font-size:12.5px;color:var(--mist);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:520px){.ceo button{padding:11px 10px}}
 </style>
-<button class="btn ghost" id="stage-fold" type="button" aria-expanded="true" aria-controls="stage-wrap">사무실 접기</button>
-<div id="stage-wrap">
-<div class="stage-scroll"><div class="stage" id="stage" aria-label="팀별로 나눈 3층 사무실. 방을 누르면 그 방의 상황표가 열립니다."></div></div>
 <div class="stage-bar">
-  <span><span class="hint">옆으로 밀어 전체 보기 · </span>방을 누르면 상황표가 열립니다</span>
-  <span style="display:flex;gap:8px">
+  <button class="btn ghost" id="stage-fold" type="button" aria-expanded="true" aria-controls="stage-wrap">사무실 접기</button>
+  <span class="tools">
     <button class="btn ghost" id="sky" type="button">배경 자동</button>
-    <button class="btn" id="gather" type="button">회의 소집</button>
+    <button class="btn ghost" id="gather" type="button">회의 소집</button>
     <button class="btn ghost" id="pick-all" type="button">전사 선택</button>
   </span>
 </div>
+<div id="stage-wrap">
+<div class="stage-scroll"><div class="stage" id="stage" aria-label="팀별로 나눈 3층 사무실. 방을 누르면 그 방의 상황표가 열립니다."></div></div>
 </div>
 
 <style>
@@ -441,6 +440,42 @@ body{font-size:16px}
 .cmd textarea{grid-column:1/-1;order:-1;min-height:64px;font-size:16px}
 .cmd .send{grid-column:auto;min-width:84px}
 </style>
+<style id="compact">
+body{font-size:15px}
+.wrap{padding:12px 18px 20px}
+.top{padding:0 0 8px}.top h1{font-size:20px}
+.ceo{margin-bottom:8px;border-radius:10px}
+.ceo button{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:9px 14px}
+.ceo .k{font-size:14px}.ceo .v{font-size:23px}.ceo .s{font-size:12.5px;flex:1;min-width:0}
+.teams{gap:8px;margin-bottom:12px}
+.teams button{padding:8px 12px;gap:2px;border-radius:10px}
+.teams strong{font-size:14.5px}.teams .m{display:none}
+.teams .n{font-size:12.5px;gap:0 9px;flex-wrap:nowrap;white-space:nowrap}.teams .n b{font-size:14px}
+.team-open{margin:-6px 0 12px}.team-open button{padding:8px 14px}
+.grid{grid-template-columns:minmax(0,clamp(360px,min(41%,calc((100vh - 485px) * 1.05)),500px)) minmax(0,1fr);gap:18px}
+.left{gap:8px}
+.chip{font-size:13.5px;min-height:30px;padding:2px 11px}
+#ord-team .chip{min-height:28px;padding:2px 8px}
+.cmd{padding:7px;gap:6px;border-radius:10px}
+.cmd textarea{min-height:40px;font-size:15px;padding:7px 10px}
+.cmd select,.cmd .send{min-height:34px;padding:3px 10px;font-size:14px}
+.stage-bar .tools{display:flex;gap:6px}
+.stage-bar .btn{min-height:28px;padding:2px 9px;font-size:12.5px}
+.stage,.stage.day{padding:4px;gap:3px;border-radius:10px}
+.zone h3{font-size:12.5px;padding:2px 5px 3px}
+.tile .room .tag{font-size:11px;padding:0 7px}.tile .chr .bub{font-size:10.5px;padding:0 6px}
+#stage-wrap{gap:0}
+.tabs{margin-bottom:8px}.tabs a{padding:5px 9px;font-size:15px}
+.toolbar{gap:5px}.view.on{gap:8px}
+.line>button{grid-template-columns:62px minmax(0,1fr) auto;gap:0 10px;padding:8px 13px;align-items:baseline}
+.line .who{font-size:14px}.line .q{grid-column:auto;font-size:15px}.line .at{font-size:12.5px}
+.line .a{grid-column:2/-1;font-size:13px}
+.line.on>button .q{display:block;visibility:hidden}
+.line .ord{padding:0 10px 10px}.res .body,.ord .mine p{font-size:15px;line-height:1.6}
+.notice{margin-bottom:8px}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.teams .n{flex-wrap:wrap}}
+@media (max-width:620px){.wrap{padding:10px 10px 28px}.ceo button{display:grid;padding:8px 9px}.ceo .k{font-size:12.5px}.ceo .v{font-size:20px}.ceo .s{font-size:11.5px}.chip{min-height:36px}#ord-team .chip{min-height:34px}.cmd select,.cmd .send{min-height:40px}.cmd textarea{font-size:16px}.stage-bar .btn{min-height:36px;flex:none}.line>button{grid-template-columns:52px minmax(0,1fr) auto;padding:10px 11px}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script type="module">
 // ── 고정 배치: 쪼꼬미 좌표표(x%) 기준, 발 높이만 바닥에 맞춰 보정. 배경 2048×1152 ──
@@ -619,8 +654,7 @@ function orderLine(c){
   const sub=rs.length?names.join(' · ')+' 회신'+(rs.length===1?': '+String(rs[0].body).replace(/^\s*\[[^\]]*\]\s*/,'').replace(/\s+/g,' '):' '+rs.length+'건'):PHASE[ph];
   return el('div',{class:'line'+(on?' on':''),id:'line-'+c.id},
     el('button',{type:'button','aria-expanded':String(on),onclick:()=>{on?S.openOrd.delete(c.id):S.openOrd.add(c.id);paintOrders()}},
-      el('span',{class:'who',text:roomLabel(c.to)}),el('span',{class:'at',text:dayTime(c.created_at)+(on?'  접기':'')}),
-      el('span',{class:'q',text:String(c.body||'').replace(/\s+/g,' ')}),el('span',{class:'a',text:sub})),
+      el('span',{class:'who',text:ROOM[c.to]&&ROOM[c.to].agent||roomLabel(c.to)}),el('span',{class:'q',text:String(c.body||'').replace(/\s+/g,' ')}),el('span',{class:'at',text:on?'접기':dayTime(c.created_at)}),el('span',{class:'a',text:sub})),
     on?orderCard(c):null);
 }
 function paintOrders(){
