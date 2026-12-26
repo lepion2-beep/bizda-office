@@ -70,9 +70,20 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 <div class="notice" id="seedbox"></div>
 
 <div class="ceo" id="ceo" aria-label="먼저 볼 세 가지"></div>
+<div class="teams" id="teams" aria-label="팀별 상황"></div>
+<div class="team-open" id="team-open" hidden></div>
 
 <div class="grid">
 <section class="left" aria-label="가상 사무실">
+<div class="chips cmd-teams" id="cmd-teams" role="group" aria-label="지시 받을 팀"></div>
+<form class="cmd" id="cmd" autocomplete="off">
+  <select id="cmd-room" aria-label="지시 받을 방"></select>
+  <select id="cmd-kind" aria-label="종류">
+    <option value="order">지시</option><option value="comment">코멘트</option><option value="approve">승인</option><option value="hold">보류</option>
+  </select>
+  <textarea id="cmd-text" rows="2" placeholder="지시를 입력하세요" aria-label="지시 내용"></textarea>
+  <button class="btn gold send" id="cmd-send" type="submit">남기기</button>
+</form>
 
 <style>
 .stage-scroll{overflow-x:auto;border-radius:14px;background:#060e1b}
@@ -110,6 +121,8 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .ceo .s{font-size:12.5px;color:var(--mist);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:520px){.ceo button{padding:11px 10px}}
 </style>
+<button class="btn ghost" id="stage-fold" type="button" aria-expanded="true" aria-controls="stage-wrap">사무실 접기</button>
+<div id="stage-wrap">
 <div class="stage-scroll"><div class="stage" id="stage" aria-label="2층 사무실. 방을 누르면 그 방 담당의 상황표가 열립니다."></div></div>
 <div class="stage-bar">
   <span><span class="hint">옆으로 밀어 전체 보기 · </span>방을 누르면 상황표가 열립니다</span>
@@ -118,6 +131,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     <button class="btn" id="gather" type="button">회의 소집</button>
     <button class="btn ghost" id="pick-all" type="button">전사 선택</button>
   </span>
+</div>
 </div>
 
 <style>
@@ -130,14 +144,6 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .count b{color:var(--ivory);font-variant-numeric:tabular-nums}
 .count span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c)}
 </style>
-<form class="cmd" id="cmd" autocomplete="off">
-  <select id="cmd-room" aria-label="지시 받을 방"></select>
-  <select id="cmd-kind" aria-label="종류">
-    <option value="order">지시</option><option value="comment">코멘트</option><option value="approve">승인</option><option value="hold">보류</option>
-  </select>
-  <textarea id="cmd-text" rows="2" placeholder="지시를 입력하세요" aria-label="지시 내용"></textarea>
-  <button class="btn gold send" id="cmd-send" type="submit">남기기</button>
-</form>
 <div class="count" id="count" hidden></div>
 
 <style>
@@ -226,6 +232,7 @@ h2.sec{font-size:16px;color:var(--gold-soft);margin-top:6px}
 
 <div class="view" id="v-orders">
   <div class="toolbar">
+    <div class="chips" id="ord-team" role="group" aria-label="팀으로 거르기"></div>
     <div class="chips" id="ord-filter"></div>
     <button class="btn ghost" id="copy-open" type="button" hidden>전달 대기 묶음 복사</button>
   </div>
@@ -369,6 +376,29 @@ body{font-size:16px}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.left{position:static}}
 @media (max-width:620px){.wrap{padding:14px 12px 40px}.ceo button{padding:12px 10px}.top h1{font-size:21px}.ceo .k{font-size:13px}.ceo .s{font-size:12.5px}.top .stamp{display:none}.stage-bar .btn{flex:1}}
 .count[hidden]{display:none}
+.ceo{margin-bottom:10px}
+.teams{display:grid;grid-template-columns:minmax(0,.8fr) repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.teams button{border:1px solid var(--line);border-radius:12px;background:transparent;text-align:left;padding:12px 14px;display:grid;gap:6px;align-content:start;min-width:0}
+.teams button:hover{border-color:var(--gold)}
+.teams button[aria-expanded="true"]{background:var(--navy-2);border-color:var(--gold)}
+.teams strong{font-size:16px;color:var(--gold-soft)}
+.teams .m{font-size:13.5px;color:var(--mist)}
+.teams .n{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;color:var(--mist)}
+.teams .n b{font-size:17px;color:var(--ivory);font-variant-numeric:tabular-nums}
+.teams .n .hot b{color:var(--gold-soft)}.teams .n .zero{opacity:.6}
+.team-open{background:var(--navy-2);border-radius:12px;margin:-12px 0 22px;overflow:hidden}
+.team-open button{display:grid;grid-template-columns:84px auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;padding:12px 16px}
+.team-open button:first-child{border-top:0}
+.team-open button:hover{background:var(--navy-3)}
+.team-open .w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mist);font-size:14.5px}
+.team-open .o{font-size:14px;color:var(--gold-soft);white-space:nowrap}
+#stage-wrap{display:grid;gap:14px}#stage-wrap[hidden]{display:none}
+#stage-fold{justify-self:start}
+.toolbar .chips{flex:1 1 100%}
+#ord-team .chip{border-color:transparent;padding:4px 10px;min-height:34px}
+#ord-team .chip[aria-pressed="true"]{background:var(--navy-3);border-color:var(--gold);color:var(--ivory)}
+@media (max-width:900px){.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.teams{gap:8px}.teams button{padding:10px 12px}.team-open button{grid-template-columns:auto auto 1fr}.team-open .w{grid-column:1/-1;grid-row:2}.team-open .o{text-align:right}}
 .cmd{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) auto}
 .cmd textarea{grid-column:1/-1;order:-1;min-height:64px;font-size:16px}
 .cmd .send{grid-column:auto;min-width:84px}
@@ -402,7 +432,7 @@ const STC={run:'var(--run)',wait:'var(--wait)',hold:'var(--hold)'};
 const TAGC={'승인':'var(--review)','오늘':'var(--hold)','대기':'var(--wait)'};
 const TABS=['orders','todos','work','meeting','team'];
 
-const S={db:null,board:null,items:[],comments:[],meetings:[],room:'all',gathered:false,ordFilter:'review',openOrd:new Set(),cat:'all',st:'all',q:'',sheet:null,loaded:{board:false,items:false,comments:false,meetings:false}};
+const S={db:null,board:null,items:[],comments:[],meetings:[],room:'all',gathered:false,ordFilter:'review',team:'all',teamOpen:null,openOrd:new Set(),cat:'all',st:'all',q:'',sheet:null,loaded:{board:false,items:false,comments:false,meetings:false}};
 const $=id=>document.getElementById(id);
 function el(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
 const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
@@ -426,11 +456,33 @@ function buildStage(){
   }
   st.append(el('button',{type:'button',class:'room roof',id:'room-ceo','aria-label':'대표실 열기',style:`left:${860/BW*100}%;top:${56/BH*100}%;width:${330/BW*100}%;height:${66/BH*100}%`,onclick:()=>openSheet({type:'ceo'})},
     el('span',{class:'tag'},'대표실',el('b',{id:'badge-ceo',hidden:true}))));
-  const sel=$('cmd-room');sel.append(el('option',{value:'all',text:'전사'}),el('option',{value:'meeting',text:'회의실'}));
+  const sel=$('cmd-room');sel.append(el('option',{value:'all',text:'전사'}),el('option',{value:'meeting',text:'회의실'}),el('optgroup',{label:'팀 전체'},TEAMS.filter(t=>t.id!=='head').map(t=>el('option',{value:'team:'+t.id,text:t.name+' '+t.rooms.length+'명'}))));
   for(const t of TEAMS)sel.append(el('optgroup',{label:t.name},t.members.map(n=>BY_AGENT[n]).filter(Boolean).map(r=>el('option',{value:r.id,text:r.name}))));
   sel.addEventListener('change',()=>pickRoom(sel.value));
 }
-function pickRoom(id){S.room=id;$('cmd-room').value=id;for(const r of ROOMS)$('room-'+r.id).classList.toggle('sel',r.id===id);$('cmd-text').placeholder=(id==='all'?'전사':roomLabel(id))+'에 남길 지시를 입력하세요'}
+const TEAM_ID=['head','dev','content','growth'];TEAMS.forEach((t,i)=>{t.id=TEAM_ID[i];t.rooms=t.members.map(n=>BY_AGENT[n]&&BY_AGENT[n].id).filter(Boolean)});
+const teamBy=id=>TEAMS.find(t=>t.id===id);
+const inTeam=c=>S.team==='all'||(teamBy(S.team)||{rooms:[]}).rooms.includes(c.to);
+const targetLabel=id=>id.startsWith('team:')?teamBy(id.slice(5)).name+' '+teamBy(id.slice(5)).rooms.length+'명':roomLabel(id);
+function setTeam(id){S.team=id;paintCounts();paintOrders()}
+function paintTeams(){
+  const ready=S.loaded.comments;
+  const info=t=>{const mine=S.comments.filter(c=>t.rooms.includes(c.to)),k=p=>mine.filter(c=>phase(c)===p).length;
+    const stuck=t.members.filter(n=>{const a=agentInfo(n);return a&&a.state==='wait'}).length+S.items.filter(i=>i.cat!=='agents'&&t.members.includes(i.owner)&&(i.status==='wait'||i.status==='hold')).length;
+    return[['승인할 것',k('review'),'hot'],['진행',k('routed')],['대기',k('open')],['막힘',stuck]]};
+  $('teams').replaceChildren(...TEAMS.map(t=>el('button',{type:'button','aria-expanded':String(S.teamOpen===t.id),onclick:()=>{S.teamOpen=S.teamOpen===t.id?null:t.id;S.team=S.teamOpen||'all';paintTeams();paintCounts();paintOrders()}},
+    el('strong',{text:t.name}),el('span',{class:'m',text:t.members.join(' · ')}),
+    el('span',{class:'n'},info(t).map(([l,n,c])=>el('span',{class:(n?c||'':'zero')},l+' ',el('b',{text:ready?n:'–'})))))));
+  const box=$('team-open'),t=S.teamOpen&&teamBy(S.teamOpen);box.hidden=!t;
+  box.replaceChildren(...(t?t.members.map(n=>{const a=agentInfo(n),r=BY_AGENT[n],mine=S.comments.filter(c=>r&&c.to===r.id),rev=mine.filter(c=>phase(c)==='review').length,wait=mine.filter(c=>phase(c)==='open'||phase(c)==='routed').length;
+    const rr=String(a&&a.rr||''),cut=rr.indexOf(' — ');
+    return el('button',{type:'button',onclick:()=>{pickRoom(r.id);openSheet({type:'room',id:r.id})}},el('strong',{text:n}),el('span',{class:'pill '+(a&&a.state==='wait'?'wait':a?'run':''),text:String(a&&a.stateLabel||'미확인')}),
+      el('span',{class:'w',text:(cut>0?rr.slice(cut+3):rr)||'현재 업무 미확인'}),el('span',{class:'o',text:[rev?'승인할 것 '+rev:'',wait?'기다리는 중 '+wait:''].filter(Boolean).join(' · ')||'지시 없음'}))}):[]));
+}
+function paintCmdTeams(){
+  $('cmd-teams').replaceChildren(...[['all','전사'],...TEAMS.filter(t=>t.id!=='head').map(t=>['team:'+t.id,t.name])].map(([v,l])=>el('button',{type:'button',class:'chip','aria-pressed':String(S.room===v),onclick:()=>{pickRoom(v);$('cmd-text').focus()}},l)));
+}
+function pickRoom(id){S.room=id;$('cmd-room').value=id;for(const r of ROOMS)$('room-'+r.id).classList.toggle('sel',r.id===id);$('cmd-text').placeholder=targetLabel(id)+'에 남길 지시를 입력하세요';paintCmdTeams()}
 function agentInfo(name){return (S.board&&Array.isArray(S.board.agents)?S.board.agents:[]).find(a=>a&&a.name===name)}
 function paintStage(){
   for(const r of ROOMS){
@@ -472,7 +524,9 @@ function paintCounts(){
   const colors={open:'var(--wait)',routed:'#5B9BE0',review:'#A483E0',done:'#4CC38A'};
   $('count').replaceChildren(...Object.keys(PHASE).map(k=>el('span',{style:'--c:'+colors[k]},PHASE[k]+' ',el('b',{text:n[k]}))));
   $('n-orders').textContent=n.open+n.routed+n.review||'';
-  const F=[['review','승인할 것',n.review],['wait','기다리는 중',n.open+n.routed],['done','끝난 것',n.done],['all','전체',S.comments.length]];
+  const v={open:0,routed:0,review:0,done:0};for(const c of S.comments)if(inTeam(c))v[phase(c)]++;
+  $('ord-team').replaceChildren(...[['all','모든 팀'],...TEAMS.map(t=>[t.id,t.name])].map(([k,l])=>el('button',{type:'button',class:'chip','aria-pressed':String(S.team===k),onclick:()=>setTeam(k)},l)));
+  const F=[['review','승인할 것',v.review],['wait','기다리는 중',v.open+v.routed],['done','끝난 것',v.done],['all','전체',v.open+v.routed+v.review+v.done]];
   $('ord-filter').replaceChildren(...F.map(([k,l,c])=>el('button',{type:'button',class:'chip','aria-pressed':String(S.ordFilter===k),onclick:()=>{S.ordFilter=k;paintCounts();paintOrders()}},l,el('b',{text:c}))));
   $('copy-open').hidden=!(n.open&&S.ordFilter==='wait');
 }
@@ -522,7 +576,7 @@ function orderLine(c){
     on?orderCard(c):null);
 }
 function paintOrders(){
-  const list=S.comments.filter(c=>{const p=phase(c);return S.ordFilter==='all'||(S.ordFilter==='wait'?p==='open'||p==='routed':p===S.ordFilter)});
+  const rank={review:0,routed:1,open:2,done:3};const list=S.comments.filter(c=>{if(!inTeam(c))return false;const p=phase(c);return S.ordFilter==='all'||(S.ordFilter==='wait'?p==='open'||p==='routed':p===S.ordFilter)}).map((c,i)=>[c,i]).sort((a,b)=>rank[phase(a[0])]-rank[phase(b[0])]||a[1]-b[1]).map(x=>x[0]);
   const host=$('ord-list');
   if(!S.db){host.replaceChildren(el('div',{class:'empty',text:'저장소에 연결되면 남긴 지시가 여기에 쌓입니다.'}));return}
   if(!list.length){host.replaceChildren(el('div',{class:'empty',text:S.comments.length?(S.ordFilter==='review'?'승인할 회신이 없습니다.':'여기에 해당하는 지시가 없습니다.'):'아직 남긴 지시가 없습니다. 방을 고르고 왼쪽 입력창에 적어 보세요.'}));return}
@@ -609,7 +663,7 @@ function paintBoard(){
   const f=Array.isArray(b.facts)?b.facts:[];
   $('facts').replaceChildren(...f.map(x=>el('div',{},el('dt',{text:String(x.k||'')}),el('dd',{},String(x.v||'미확인'),x.note?el('small',{text:String(x.note)}):null))));
   $('facts-box').hidden=!f.length;$('facts-sum').textContent='실측 수치 '+f.length+'개';
-  paintTodos();paintTeam();paintStage();paintCeo();
+  paintTodos();paintTeam();paintStage();paintCeo();paintTeams();
 }
 
 // ── 에이전트 연결 토큰(대표님만) ──
@@ -691,7 +745,7 @@ function paintSheet(full){
     const sec=(h,rows,empty)=>[el('h3',{class:'sh',text:h}),rows.length?el('div',{class:'mini'},rows):el('p',{class:'nil',text:empty})];
     const only=ctx.sec,facts=S.board&&Array.isArray(S.board.facts)?S.board.facts:[];
     info.replaceChildren(
-      ...(!only||only==='review'?[...sec('에이전트 회신 '+d.review.length+'건 — 읽고 승인',d.review.map(c=>el('button',{type:'button',onclick:()=>{closeSheet();S.ordFilter='review';S.openOrd=new Set([c.id]);location.hash='orders';paintCounts();paintOrders();const n=$('line-'+c.id);if(n)n.scrollIntoView({block:'start'})}},el('b',{text:roomLabel(c.to)+' '}),String(c.body||'').slice(0,70))),'읽을 회신이 없습니다.'),
+      ...(!only||only==='review'?[...sec('에이전트 회신 '+d.review.length+'건 — 읽고 승인',d.review.map(c=>el('button',{type:'button',onclick:()=>{closeSheet();S.team='all';S.teamOpen=null;paintTeams();S.ordFilter='review';S.openOrd=new Set([c.id]);location.hash='orders';paintCounts();paintOrders();const n=$('line-'+c.id);if(n)n.scrollIntoView({block:'start'})}},el('b',{text:roomLabel(c.to)+' '}),String(c.body||'').slice(0,70))),'읽을 회신이 없습니다.'),
         ...sec('결정 안건 '+d.appr.length+'건 — 대표님 결정 필요',d.appr.map(todoBtn),'결정할 안건이 없습니다.')]:[]),
       ...(!only||only==='rev'?[el('h3',{class:'sh',text:'확정 수익'}),el('p',{class:'big',text:S.loaded.board?(d.rev?String(d.rev.v):'미확인'):'불러오는 중'})]:[]),
       ...(only==='rev'?[el('h3',{class:'sh',text:'함께 취합된 수치'}),el('dl',{style:'margin:0'},...facts.filter(f=>f&&f.k!=='확정 수익').flatMap(f=>[el('dt',{text:String(f.k||'')}),el('dd',{},el('b',{text:String(f.v||'')}),f.note?' · '+f.note:'')]))]:[]),
@@ -754,9 +808,9 @@ async function boot(sb){
       S.loaded.items=true;paintWork();paintCounts();paintSheet()},
     async comments(){const r=await q(sb.from('office_comments').select('*').order('created_at',{ascending:false}));
       S.comments=r.map(x=>({id:x.id,no:x.no,to:x.to_room,kind:x.kind,body:x.body,target_type:x.target_type,target_id:x.target_id,target_label:x.target_label,status:x.status,created_at:T(x.created_at),result:x.result_body?{who:x.result_who,at:T(x.result_at),body:x.result_body}:null,replies:(Array.isArray(x.replies)?x.replies:[]).map(e=>({who:e.who,at:T(e.at),body:e.body}))}));
-      S.loaded.comments=true;paintCounts();paintOrders();paintStage();paintTodos();paintWork();paintCeo();paintSheet()},
+      S.loaded.comments=true;paintCounts();paintOrders();paintStage();paintTodos();paintWork();paintCeo();paintTeams();paintSheet()},
     async meetings(){const r=await q(sb.from('office_meetings').select('*').order('opened_at',{ascending:false}));
-      S.meetings=r.map(x=>({id:x.id,ref:x.ref,title:x.title,state:x.state,opened_at:T(x.opened_at),attendees:x.attendees||[],agenda:x.agenda,note:x.note,replies:x.replies||[]}));
+      S.meetings=r.map(x=>({id:x.id,ref:x.ref,title:x.title,state:x.state,opened_at:T(x.opened_at),attendees:x.attendees||[],agenda:x.agenda,note:x.note,replies:(Array.isArray(x.replies)?x.replies:[]).map(r=>r&&typeof r.at==='string'?{...r,at:Number.isNaN(Date.parse(r.at))?null:Date.parse(r.at)}:r)}));
       S.loaded.meetings=true;paintMeetings();paintStage();paintSheet()},
     async access(){if(S.role!=='owner'){S.access=[];return}
       S.access=await q(sb.from('office_agent_access').select('name,rooms,issued_at,last_used_at').order('created_at'));paintTokens()}};
@@ -802,10 +856,15 @@ async function start(){
   const tick=()=>{const p=Object.fromEntries(ckf.formatToParts(new Date()).map(x=>[x.type,x.value]));
     $('clock').textContent=`${p.year}-${p.month}-${p.day} (${p.weekday}) ${p.hour==='24'?'00':p.hour}:${p.minute}:${p.second} KST`};
   tick();setInterval(tick,1000);
+  const fold=on=>{$('stage-wrap').hidden=on;const b=$('stage-fold');b.textContent=on?'사무실 보기':'사무실 접기';b.setAttribute('aria-expanded',String(!on))};
+  let folded=matchMedia('(max-width:900px)').matches;try{const v=localStorage.getItem('bizda-office-fold');if(v!==null)folded=v==='1'}catch(e){}
+  fold(folded);$('stage-fold').addEventListener('click',()=>{folded=!folded;fold(folded);try{localStorage.setItem('bizda-office-fold',folded?'1':'0')}catch(e){}});
   $('pick-all').addEventListener('click',()=>{pickRoom('all');$('cmd-text').focus()});
   $('cmd').addEventListener('submit',async e=>{e.preventDefault();const ta=$('cmd-text'),text=ta.value.trim();if(!text){ta.focus();return}
-    const b=$('cmd-send');b.disabled=true;const ok=await addComment({to:S.room,kind:$('cmd-kind').value,body:text,target_type:S.room==='all'?'all':'room',target_id:S.room,target_label:''});b.disabled=false;
-    if(ok){ta.value='';toast(roomLabel(S.room)+'에 남겼습니다.');if(location.hash&&location.hash!=='#orders')location.hash='orders'}});
+    const b=$('cmd-send');b.disabled=true;const label=targetLabel(S.room),isTeam=S.room.startsWith('team:'),tos=isTeam?teamBy(S.room.slice(5)).rooms:[S.room];let done=[];
+    for(const to of tos){if(!await addComment({to,kind:$('cmd-kind').value,body:text,target_type:to==='all'?'all':'room',target_id:to,target_label:''}))break;done.push(to)}
+    const ok=done.length===tos.length;if(!ok&&done.length)toast(done.map(roomLabel).join(', ')+'까지만 남겼습니다. 나머지는 방을 골라 다시 남겨 주세요.');b.disabled=false;
+    if(ok){ta.value='';S.ordFilter='wait';S.team='all';S.teamOpen=null;paintTeams();paintCounts();paintOrders();toast(label+'에 남겼습니다.');if(location.hash&&location.hash!=='#orders')location.hash='orders'}});
   $('cmd-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('cmd').requestSubmit()});
   $('work-q').addEventListener('input',e=>{S.q=e.target.value;paintWork()});
   $('sheet-x').addEventListener('click',closeSheet);$('sheet-back').addEventListener('click',closeSheet);
@@ -816,7 +875,7 @@ async function start(){
     const ids=list.map(c=>c.id);const b=el('button',{class:'btn',type:'button',onclick:async()=>{b.disabled=true;try{for(const id of ids)await S.db.doc('comments/'+id).update({status:'routed',routed_at:Date.now()});$('copy-after').replaceChildren()}catch(e){fail(e);b.disabled=false}}},'방금 복사한 '+ids.length+'건을 전달됨으로 표시');
     $('copy-after').replaceChildren(b)});
   $('meet-form').addEventListener('submit',async e=>{e.preventDefault();const i=$('meet-new'),t=i.value.trim();if(!t){i.focus();return}if(!S.db){toast('저장소에 연결되지 않아 올릴 수 없습니다.');return}
-    try{await S.db.collection('meetings').add({title:t,state:'open',opened_at:Date.now(),attendees:['라미','바름','지니','쪼꼬미'],replies:[]});i.value='';toast('안건을 올렸습니다.')}catch(err){fail(err)}});
+    try{await S.db.collection('meetings').add({title:t,state:'open',opened_at:Date.now(),attendees:['라미','바름','지니','쪼꼬미','몽실이','포동이'],replies:[]});i.value='';toast('안건을 올렸습니다.')}catch(err){fail(err)}});
 
   const SB_URL='https://gvehztblndoespgmbbrn.supabase.co',SB_KEY='sb_publishable_A0n0oPAaEJxXaXApu02d7Q_iOqHpWuc';
   if(!window.supabase){setSync('bad','연결 도구를 불러오지 못함');showGate('연결에 필요한 파일을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로 열어 주세요.');$('gate-login').hidden=true;return}
