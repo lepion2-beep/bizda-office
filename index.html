@@ -544,7 +544,7 @@ function paintTeams(){
     return[['승인할 것',k('review'),'hot'],['진행',k('routed')],['대기',k('open')],['막힘',stuck]]};
   $('teams').replaceChildren(...TEAMS.map(t=>el('button',{type:'button','aria-expanded':String(S.teamOpen===t.id),onclick:()=>{S.teamOpen=S.teamOpen===t.id?null:t.id;S.team=S.teamOpen||'all';paintTeams();paintCounts();paintOrders()}},
     el('strong',{text:t.name}),el('span',{class:'m',text:t.members.join(' · ')}),
-    el('span',{class:'n'},info(t).map(([l,n,c])=>el('span',{class:(n?c||'':'zero')},l+' ',el('b',{text:ready?n:'–'})))))));
+    el('span',{class:'n'},info(t).map(([l,n,c])=>el('span',{class:(n?c||'':'zero')},l+' ',el('b',{text:(l==='막힘'?S.loaded.items&&S.loaded.board:ready)?n:'–'})))))));
   const box=$('team-open'),t=S.teamOpen&&teamBy(S.teamOpen);box.hidden=!t;
   box.replaceChildren(...(t?t.members.map(n=>{const a=agentInfo(n),r=BY_AGENT[n],mine=S.comments.filter(c=>r&&c.to===r.id),rev=mine.filter(c=>phase(c)==='review').length,wait=mine.filter(c=>phase(c)==='open'||phase(c)==='routed').length;
     const rr=String(a&&a.rr||''),cut=rr.indexOf(' — ');
@@ -887,7 +887,7 @@ async function boot(sb){
       S.loaded.board=true;paintBoard();paintSheet()},
     async items(){const r=await q(sb.from('office_items').select('*').order('sort'));
       S.items=r.map(x=>({id:x.id,name:x.name,cat:x.cat,catLabel:x.cat_label,status:x.status,kpi:x.kpi,desc:x.descr,owner:x.owner,date:x.date_label,href:x.href,hrefKind:x.href_kind,path:x.path,order:x.sort}));
-      S.loaded.items=true;paintWork();paintCounts();paintSheet()},
+      S.loaded.items=true;paintTeams();paintWork();paintCounts();paintSheet()},
     async comments(){const r=await q(sb.from('office_comments').select('*').order('created_at',{ascending:false}));
       S.comments=r.map(x=>({id:x.id,no:x.no,to:x.to_room,kind:x.kind,body:x.body,target_type:x.target_type,target_id:x.target_id,target_label:x.target_label,status:x.status,created_at:T(x.created_at),result:x.result_body?{who:x.result_who,at:T(x.result_at),body:x.result_body}:null,replies:(Array.isArray(x.replies)?x.replies:[]).map(e=>({who:e.who,at:T(e.at),body:e.body}))}));
       S.loaded.comments=true;paintCounts();paintOrders();paintStage();paintTodos();paintWork();paintCeo();paintTeams();paintSheet()},
