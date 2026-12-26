@@ -891,7 +891,7 @@ async function start(){
   try{S.gathered=localStorage.getItem('bizda-office-gather')==='1'}catch(e){}
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(document.hidden)return;
     paintStage();const A=ROOMS.filter(r=>r.agent&&['check','idle','late'].includes(r.last)&&!(S.gathered&&SEATS[r.id])),busy=A.filter(r=>r.last==='check'),P=busy.length&&Math.random()<.7?busy:A,r=P[Math.floor(Math.random()*P.length)];if(!r)return;
-    const half=r.w*K/2+14,lo=r.rect[0]+half,hi=r.rect[2]-half,from=(r.cur||r.pos)[0],to=Math.round(lo+Math.random()*(hi-lo));
+    const half=Math.max(r.w*K/2+14,(r.rect[2]-r.rect[0])*.34),lo=r.rect[0]+half,hi=r.rect[2]-half,from=(r.cur||r.pos)[0],to=Math.round(lo+Math.random()*(hi-lo));
     $('chr-'+r.id).classList.toggle('flip',to<from);r.cur=[to,r.pos[1]];paintStage()},1600);
   // 낮(06~18시 KST)·밤 배경 자동 전환 + 수동 전환
   let sky='auto';try{sky=localStorage.getItem('bizda-office-sky')||'auto'}catch(e){}
