@@ -448,7 +448,7 @@ function orderCard(c){
       c.target_label?el('div',{class:'meta',text:(c.target_type==='todo'?'확인할 일: ':'업무: ')+c.target_label}):null,
       el('p',{text:String(c.body||'')}),
       el('div',{class:'acts'},acts)));
-  const rs=c.result&&c.result.body?[c.result]:(c.replies||[]);
+  const rs=[...(c.result&&c.result.body?[c.result]:[]),...(c.replies||[])].sort((x,y)=>(x.at||0)-(y.at||0));
   rs.forEach((res,k)=>{
     const who=String(res.who||''),r=BY_AGENT[who],last=k===rs.length-1;
     const body=el('p',{class:'body clip',text:String(res.body)});
